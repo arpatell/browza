@@ -1,0 +1,46 @@
+{
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.0",
+    "@mlc-ai/web-llm": "0.2.88",
+    "@noble/hashes": "2.0.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@wllama/wllama": "4.0.0",
+    "@wllama/wllama-compat": "4.0.0",
+    "dexie": "4.4.7",
+    "highlight.js": "11.12.0",
+    "lucide-react": "1.83.0",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "rehype-highlight": "7.0.2",
+    "remark-gfm": "4.0.1",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  },
+  "name": "browza",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite --configLoader native",
+    "build": "tsc --noEmit && vite build --configLoader native",
+    "preview": "vite preview --configLoader native",
+    "test:e2e": "playwright test",
+    "bench:local": "playwright test --config playwright.bench.config.ts"
+  }
+}

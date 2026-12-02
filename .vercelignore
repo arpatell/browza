@@ -1,0 +1,15 @@
+/*
+!/public/
+!/scripts/
+/scripts/*
+!/scripts/service-worker.js
+!/src/
+/src/inference/model-provenance.md
+!/.nvmrc
+!/index.html
+!/MODEL_NOTICES.md
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vercel.json
+!/vite.config.ts
