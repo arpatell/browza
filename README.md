@@ -1,10 +1,14 @@
 # Browza
 
+[![CI](https://github.com/arpatell/browza/actions/workflows/ci.yml/badge.svg)](https://github.com/arpatell/browza/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Try it: [browza-chat.vercel.app](https://browza-chat.vercel.app)**
+
 Browza is a free AI chat that runs on your own device, ENTIRELY on your browser. Use it for learning, writing, coding, and questions about your files. There's no account, no API key, and your chats never leave your device. Browza is intended for educational use.
 
 ## Getting started
 
-1. Open Browza in desktop Chrome.
+1. Open [Browza](https://browza-chat.vercel.app) in desktop Chrome.
 2. Accept the terms, and choose **Online** or **Offline**. You can switch later.
 3. Select **Install** next to the chat model (about 400 MB). The image model (about 280 MB) is optional: install it from the row below, or select **Skip**. Each is a one-time download.
 4. Start chatting. When the status shows **Ready offline**, Browza works without an internet connection.
@@ -39,7 +43,7 @@ Browza's default model is small, so it knows much less than cloud assistants lik
 
 ## Privacy
 
-The models run on your device, and your chats and attachments stay in your browser.
+Browza doesn't collect any data. There's no account, no analytics, and no tracking. The models run on your device, and your chats and attachments stay in your browser.
 
 The only thing that ever leaves your device is a short search query, and only when Online mode searches the web. That query goes to Mwmbl, which also sees your public IP address. Mwmbl says it:
 
@@ -119,4 +123,17 @@ The tasks listed under "Good to know" were left out of the set rather than score
   - Models are stored in the browser's site storage.
   - Chats and attachments are kept in IndexedDB.
 
-[Model and third-party notices](MODEL_NOTICES.md)
+## Development
+
+```sh
+npm ci
+npm run dev        # local dev server
+npm test           # unit tests
+npm run build      # type check and production build
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how Browza works and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+Browza's code is released under the [MIT License](LICENSE). The models carry their own licenses: see [Model and third-party notices](MODEL_NOTICES.md).
