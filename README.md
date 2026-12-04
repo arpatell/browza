@@ -1,12 +1,16 @@
 # Browza
 
+[![CI](https://github.com/arpatell/browza/actions/workflows/ci.yml/badge.svg)](https://github.com/arpatell/browza/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Try it: [browza-chat.vercel.app](https://browza-chat.vercel.app)**
+
 Browza is a free AI chat that runs on your own device, ENTIRELY on your browser. Use it for learning, writing, coding, and questions about your files. There's no account, no API key, and your chats never leave your device. Browza is intended for educational use.
 
 ## Getting started
 
-1. Open Browza in desktop Chrome.
+1. Open [Browza](https://browza-chat.vercel.app) in desktop Chrome.
 2. Accept the terms, and choose **Online** or **Offline**. You can switch later.
-3. Select **Install both** to download the chat and image models. This is a one-time download of about 700 MB.
+3. Select **Install** next to the chat model (about 400 MB). The image model (about 280 MB) is optional: install it from the row below, or select **Skip**. Each is a one-time download.
 4. Start chatting. When the status shows **Ready offline**, Browza works without an internet connection.
 
 **What you need:** a recent desktop or laptop with about 1 GB of free storage. Browza has been tested in desktop Chrome. Other browsers and phones may work, but they haven't been tested yet. Devices with WebGPU (most recent Chrome installs) are fastest.
@@ -18,7 +22,7 @@ Browza is a free AI chat that runs on your own device, ENTIRELY on your browser.
   - **Thinking** reasons through the problem before it answers, so it takes a few seconds longer. It's better for short logic and planning questions.
 - **Do exact math.** For calculations, the model writes the formula and Browza's built-in calculator works out the answer, so the arithmetic is always exact. You can follow up with something like "Add a 15% tip to that."
 - **Total up spreadsheets.** Attach a CSV and ask something like "How much did I spend on food?" Browza finds the matching rows and adds them up exactly.
-- **Ask about images.** Attach a photo, screenshot, or chart and ask about it. Browza can also read the text in images.
+- **Ask about images.** Attach a photo, screenshot, or chart and ask about it. Browza can also read the text in images. The image model is optional: choose **Off** under Image model in the model menu or Settings, and Browza reads only the text in images, even if the image model is installed.
 - **Read documents.** Attach a PDF or text file to summarize it or ask questions about it.
 - **Search the web.** In Online mode, Browza searches automatically when a question needs current facts, and shows its sources.
 - **Keep your chats.** Chats are saved in your browser and can be searched, renamed, and deleted from the sidebar.
@@ -39,7 +43,7 @@ Browza's default model is small, so it knows much less than cloud assistants lik
 
 ## Privacy
 
-The models run on your device, and your chats and attachments stay in your browser.
+Browza doesn't collect any data. There's no account, no analytics, and no tracking. The models run on your device, and your chats and attachments stay in your browser.
 
 The only thing that ever leaves your device is a short search query, and only when Online mode searches the web. That query goes to Mwmbl, which also sees your public IP address. Mwmbl says it:
 
@@ -119,4 +123,17 @@ The tasks listed under "Good to know" were left out of the set rather than score
   - Models are stored in the browser's site storage.
   - Chats and attachments are kept in IndexedDB.
 
-[Model and third-party notices](MODEL_NOTICES.md)
+## Development
+
+```sh
+npm ci
+npm run dev        # local dev server
+npm test           # unit tests
+npm run build      # type check and production build
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how Browza works and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+Browza's code is released under the [MIT License](LICENSE). The models carry their own licenses: see [Model and third-party notices](MODEL_NOTICES.md).

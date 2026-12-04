@@ -24,7 +24,7 @@ async function readCache() {
 function decode(raw: string | null | undefined) {
   if (!raw) return undefined;
   try {
-    const { savedAt, backup, activeId, acceptance, importedModels, importedModelId, imageModels, imageModelId } = JSON.parse(raw);
+    const { savedAt, backup, activeId, acceptance, importedModels, importedModelId, imageModels, imageModelId, visionEnabled } = JSON.parse(raw);
     if (!Number.isSafeInteger(savedAt) || savedAt < 0) return undefined;
     const { conversations, messages, preferences } = parseBackup(backup, true);
     const settings: Settings = {
@@ -36,6 +36,7 @@ function decode(raw: string | null | undefined) {
     settings.importedModelId = settings.importedModels.some(({ id }) => id === importedModelId) ? importedModelId : null;
     settings.imageModels = restoreVisionModels(imageModels);
     settings.imageModelId = settings.imageModels.some(({ id }) => id === imageModelId) ? imageModelId : null;
+    settings.visionEnabled = visionEnabled !== false;
     if (typeof acceptance?.version === 'string' && typeof acceptance.date === 'string' && Number.isFinite(Date.parse(acceptance.date))) {
       settings.acceptance = { version: acceptance.version, date: acceptance.date };
     }
@@ -101,10 +102,10 @@ export function mirrorHistory() {
         db.conversations.toArray(), db.messages.toArray(), db.settings.get(defaults.id),
       ]);
       if (!settings && !conversations.length && !messages.length) return;
-      const { activeId, acceptance, theme, mode, memory, connection, importedModels, importedModelId, imageModels, imageModelId } = { ...defaults, ...settings };
+      const { activeId, acceptance, theme, mode, memory, connection, importedModels, importedModelId, imageModels, imageModelId, visionEnabled } = { ...defaults, ...settings };
       return {
         backup: { format: 'browza-backup', version: 1, conversations, messages, preferences: { theme, mode, memory, connection } },
-        activeId, acceptance, importedModels, importedModelId, imageModels, imageModelId,
+        activeId, acceptance, importedModels, importedModelId, imageModels, imageModelId, visionEnabled,
       };
     });
     const encoded = snapshot && JSON.stringify(snapshot);

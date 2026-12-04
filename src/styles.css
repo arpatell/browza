@@ -395,6 +395,10 @@ summary::-webkit-details-marker { display: none; }
   display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; margin-bottom: 9px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
 }
+.setup-card { flex-direction: column; align-items: stretch; gap: 10px; }
+.setup-row { display: flex; align-items: center; gap: 11px; }
+.setup-row + .setup-row { padding-top: 10px; border-top: 1px solid var(--line); }
+.setup-actions { display: flex; flex: none; gap: 6px; }
 .setup-icon {
   display: grid; place-items: center; flex: none; width: 35px; height: 35px;
   color: var(--accent); background: var(--accent-soft); border-radius: 10px;
@@ -543,7 +547,8 @@ summary::-webkit-details-marker { display: none; }
   .user-message { padding-left: 30px; }
 }
 @media (max-width: 375px) {
-  .setup-card { align-items: flex-start; column-gap: 7px; padding-inline: 8px; }
+  .setup-card { padding-inline: 8px; }
+  .setup-row { align-items: flex-start; column-gap: 7px; }
   .setup-icon { width: 28px; height: 28px; }
   .setup-action { padding-inline: 8px; }
   .onboarding .modal-body, .modal-body { padding: 18px; }

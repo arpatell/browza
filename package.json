@@ -27,7 +27,8 @@
     "@vitejs/plugin-react": "6.3.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
-    "vite": "8.4.0"
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
   },
   "name": "browza",
   "version": "0.1.0",
@@ -40,7 +41,7 @@
     "dev": "vite --configLoader native",
     "build": "tsc --noEmit && vite build --configLoader native",
     "preview": "vite preview --configLoader native",
-    "test:e2e": "playwright test",
-    "bench:local": "playwright test --config playwright.bench.config.ts"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   }
 }

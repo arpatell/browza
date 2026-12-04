@@ -53,15 +53,17 @@ export function useBrowza() {
   const cacheCheck = useRef(0);
 
   const accepted = settings.acceptance?.version === TERMS_VERSION;
-  const { activeId, mode, theme, memory, connection, importedModels, importedModelId, imageModels, imageModelId } = settings;
+  const { activeId, mode, theme, memory, connection, importedModels, importedModelId, imageModels, imageModelId, visionEnabled } = settings;
   const model = importedModels.find(({ id }) => id === importedModelId) ?? mode;
   const selectedKey = modelKey(model);
   const modelCached = Boolean(ready[selectedKey]);
   const imageModel = imageModels.find(({ id }) => id === imageModelId) ?? defaultVisionModel;
-  const visionReady = Boolean(ready[imageModel.id]);
+  const visionInstalled = Boolean(ready[imageModel.id]);
+  // Images are analyzed only when the image model is installed and turned on.
+  const visionReady = visionEnabled && visionInstalled;
   const modelName = typeof model === 'string' ? modes[model].label : model.repository.split('/').at(-1)!;
   const defaultModelBytes = compatibility.webgpu ? modes.instant.bytes : builtInGGUF.bytes;
-  const modelBytes = typeof model === 'string' ? defaultModelBytes + (compatibility.vision && !visionReady ? imageModel.bytes : 0) : model.bytes;
+  const modelBytes = typeof model === 'string' ? defaultModelBytes : model.bytes;
 
   function report(issue: unknown, fallback: string) {
     setError(issue instanceof Error && issue.name !== 'AbortError' ? issue.message : fallback);
@@ -219,16 +221,14 @@ export function useBrowza() {
           const current = { ...defaults, ...await db.settings.get('settings') };
           const custom = image.id !== defaultVisionModel.id;
           const models = current.imageModels.filter(({ id }) => id !== image.id);
-          await db.settings.put({ ...current, imageModels: custom ? [...models, image] : models, imageModelId: custom ? image.id : null });
+          await db.settings.put({ ...current, imageModels: custom ? [...models, image] : models, imageModelId: custom ? image.id : null, visionEnabled: true });
         });
         return;
       }
       const key = modelKey(entry);
       const name = typeof entry === 'string' ? modes[entry].label : entry.repository.split('/').at(-1)!;
       const textBytes = typeof entry === 'string' ? compatibility.webgpu ? modes[entry].bytes : builtInGGUF.bytes : entry.bytes;
-      const addVision = typeof entry === 'string' && compatibility.vision && !visionReady;
-      const total = textBytes + (addVision ? imageModel.bytes : 0);
-      setDownload({ key, name, loaded: 0, total });
+      setDownload({ key, name, loaded: 0, total: textBytes });
       if (typeof entry !== 'string') {
         await db.transaction('rw', db.settings, async () => {
           const current = { ...defaults, ...await db.settings.get('settings') };
@@ -238,11 +238,7 @@ export function useBrowza() {
       }
       await inference.download(entry, {
         signal: controller.signal,
-        onProgress: ({ received }) => setDownload({ key, name, loaded: Math.min(received, textBytes), total }),
-      });
-      if (addVision) await inference.downloadVision(imageModel, {
-        signal: controller.signal,
-        onProgress: ({ received }) => setDownload({ key, name: 'Image model', loaded: textBytes + received, total }),
+        onProgress: ({ received }) => setDownload({ key, name, loaded: Math.min(received, textBytes), total: textBytes }),
       });
     }
     try {
@@ -530,9 +526,10 @@ export function useBrowza() {
       generation.current?.abort();
       void updateSettings({ mode, importedModelId: null });
     },
-    model, modelName, modelBytes, defaultModelBytes, modelCached, selectedKey, importedModels, visionReady, visionSupported: compatibility.vision,
+    model, modelName, modelBytes, defaultModelBytes, modelCached, selectedKey, importedModels, visionReady, visionInstalled, visionEnabled, visionSupported: compatibility.vision,
     imageModels, imageModel,
-    selectImageModel: (id: string) => updateSettings({ imageModelId: imageModels.some((entry) => entry.id === id) ? id : null }),
+    selectImageModel: (id: string) => updateSettings({ imageModelId: imageModels.some((entry) => entry.id === id) ? id : null, visionEnabled: true }),
+    turnOffImageModel: () => updateSettings({ visionEnabled: false }),
     installImageModel: (entry: VisionModel) => downloadMode('vision', undefined, entry),
     removeImageModel: (entry: VisionModel) => storageAction(async () => {
       await inference.removeVision(entry);
