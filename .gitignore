@@ -14,7 +14,9 @@ playwright-report/
 /IMPLEMENTATION_PLAN.md
 /BENCHMARK.md
 /playwright*.config.ts
-/tests/
+# Model-backed browser tests and benchmarks stay local; unit tests are committed.
+/tests/*
+!/tests/unit/
 /scripts/models-pull.mjs
 /scripts/models-convert.mjs
 /src/inference/model-provenance.md

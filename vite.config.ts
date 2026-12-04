@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -80,6 +81,8 @@ export default defineConfig({
     },
   }, offlineBuild()],
   build: { target: 'es2023' },
+  // Unit tests need no model or browser. Model-backed browser tests run separately with Playwright.
+  test: { include: ['tests/unit/**/*.test.ts'], environment: 'node' },
   server: {
     host: '127.0.0.1',
     watch: process.env.BROWZA_BENCHMARK === '1' ? null : undefined,
