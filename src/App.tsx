@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncEx
 import type { FormEvent, ReactNode } from 'react';
 import {
   Aperture, Brain, Check, ChevronDown, Clipboard, Code2, Database, Ellipsis,
-  HardDriveDownload, History, Image as ImageIcon, Lightbulb, LoaderCircle, Menu, MessageSquare, Moon, Paperclip, Pencil, Plus,
+  HardDriveDownload, History, Image as ImageIcon, ImageOff, Lightbulb, LoaderCircle, Menu, MessageSquare, Moon, Paperclip, Pencil, Plus,
   RefreshCw, Search, Send, Settings, ShieldCheck, Sparkles, Square, Sun, Trash2,
   TriangleAlert, Upload, WifiOff, X, Zap,
 } from 'lucide-react';
@@ -310,12 +310,20 @@ function ModelPicker({ app, openImport, openImageImport }: { app: Browza; openIm
         <Plus size={19} /><span><strong>Import from Hugging Face</strong></span>
       </button>
       <p className="mode-menu-label">Image model · used with any chat model</p>
-      {[defaultVisionModel, ...app.imageModels].map((entry) => <button type="button" className="mode-option" key={entry.id}
-        aria-label={`Image model: ${visionName(entry)}`} aria-pressed={app.imageModel.id === entry.id}
-        disabled={app.generating || !!app.download} onClick={() => { void app.selectImageModel(entry.id); close(); }}>
-        <ImageIcon size={19} /><span><strong>{visionName(entry)}</strong><small>{entry.id === defaultVisionModel.id ? 'Default · ' : ''}{formatSize(entry.bytes)} · {app.ready[entry.id] ? 'Installed' : 'Not installed'}</small></span>
-        {app.imageModel.id === entry.id && <Check size={16} />}
-      </button>)}
+      <button type="button" className="mode-option" aria-label="Image model: Off" aria-pressed={!app.visionEnabled}
+        disabled={app.generating || !!app.download} onClick={() => { void app.turnOffImageModel(); close(); }}>
+        <ImageOff size={19} /><span><strong>Off</strong><small>Images use their text only</small></span>
+        {!app.visionEnabled && <Check size={16} />}
+      </button>
+      {[defaultVisionModel, ...app.imageModels].map((entry) => {
+        const selected = app.visionEnabled && app.imageModel.id === entry.id;
+        return <button type="button" className="mode-option" key={entry.id}
+          aria-label={`Image model: ${visionName(entry)}`} aria-pressed={selected}
+          disabled={app.generating || !!app.download} onClick={() => { void app.selectImageModel(entry.id); close(); }}>
+          <ImageIcon size={19} /><span><strong>{visionName(entry)}</strong><small>{entry.id === defaultVisionModel.id ? 'Default · ' : ''}{formatSize(entry.bytes)} · {app.ready[entry.id] ? 'Installed' : 'Not installed'}</small></span>
+          {selected && <Check size={16} />}
+        </button>;
+      })}
       <button type="button" className="mode-option model-import" onClick={() => { close(); openImageImport(); }}
         disabled={!app.accepted || !app.visionSupported || app.generating || !!app.download}>
         <Plus size={19} /><span><strong>Import image model</strong></span>
@@ -326,30 +334,59 @@ function ModelPicker({ app, openImport, openImageImport }: { app: Browza; openIm
 
 function SetupCard({ app }: { app: Browza }) {
   const currentDownload = app.download;
-  if (!app.accepted || app.booting || app.checkingCompatibility || (app.modelCached && !currentDownload)) return null;
-  const defaultModel = currentDownload ? modeKeys.some((mode) => mode === currentDownload.key) : typeof app.model === 'string';
-  const name = currentDownload?.name === 'Image model' ? currentDownload.name : defaultModel ? bundledModel.name : currentDownload?.name ?? app.modelName;
-  const percent = currentDownload ? Math.min(100, Math.floor(currentDownload.loaded / (currentDownload.total || 1) * 100)) : 0;
-  const converting = typeof app.model !== 'string' && 'source' in app.model && Boolean(app.model.source);
+  if (!app.accepted || app.booting || app.checkingCompatibility) return null;
 
   if (!app.supported) return <section className="setup-card" aria-label="Device compatibility">
-    <div className="setup-icon"><TriangleAlert size={19} /></div>
-    <div className="setup-info"><strong>This device needs a different browser</strong><p>{app.compatibilityMessage}</p></div>
+    <div className="setup-row">
+      <div className="setup-icon"><TriangleAlert size={19} /></div>
+      <div className="setup-info"><strong>This device needs a different browser</strong><p>{app.compatibilityMessage}</p></div>
+    </div>
   </section>;
 
-  return <section className="setup-card" aria-label={`${name} download`}>
-    <div className="setup-icon" aria-hidden="true">{currentDownload ? <LoaderCircle className="activity-icon" size={19} /> : <HardDriveDownload size={19} />}</div>
-    <div className="setup-info">
-      <strong>{currentDownload ? `Installing ${name}…` : defaultModel ? name : `Set up ${name}`}</strong>
-      {currentDownload ? <>
-        <progress className="download-progress" value={percent} max={100} aria-label={`${name} download progress`} />
-        <p>{converting ? `${percent}% · Conversion runs in this browser` : `${formatSize(currentDownload.loaded)} of ${formatSize(currentDownload.total)} · ${percent}%`}</p>
-      </> : <p>{app.modelBytes > 0 ? `${formatSize(app.modelBytes)} · ` : ''}{defaultModel ? app.visionSupported ? 'Chat and image analysis for Instant and Thinking.' : 'One model for Instant and Thinking.' : 'Stored in this browser for offline use.'}</p>}
-    </div>
-    {currentDownload ? <button className="button secondary setup-action" type="button"
-      onClick={app.cancelDownload}>Cancel</button> :
-      <button type="button" className="button primary setup-action" disabled={!!app.download || app.generating}
-        onClick={() => void app.downloadMode(app.model)}>{defaultModel ? 'Install both' : converting ? 'Convert and install' : 'Install model'}</button>}
+  const imageDownload = currentDownload?.key === 'vision' ? currentDownload : null;
+  const chatDownload = currentDownload && !imageDownload ? currentDownload : null;
+  // The chat model and the optional image model install separately. Skipping the image model turns it off.
+  const showChat = !app.modelCached || Boolean(chatDownload);
+  const showImage = Boolean(imageDownload) || (app.visionSupported && app.visionEnabled && !app.visionInstalled);
+  if (!showChat && !showImage) return null;
+
+  const defaultModel = chatDownload ? modeKeys.some((mode) => mode === chatDownload.key) : typeof app.model === 'string';
+  const chatName = defaultModel ? bundledModel.name : chatDownload?.name ?? app.modelName;
+  const converting = typeof app.model !== 'string' && 'source' in app.model && Boolean(app.model.source);
+  const busy = !!currentDownload || app.generating;
+  const progress = (download: NonNullable<typeof currentDownload>, name: string, note?: string) => {
+    const percent = Math.min(100, Math.floor(download.loaded / (download.total || 1) * 100));
+    return <>
+      <progress className="download-progress" value={percent} max={100} aria-label={`${name} download progress`} />
+      <p>{note ? `${percent}% · ${note}` : `${formatSize(download.loaded)} of ${formatSize(download.total)} · ${percent}%`}</p>
+    </>;
+  };
+
+  return <section className="setup-card" aria-label="Model setup">
+    {showChat && <div className="setup-row">
+      <div className="setup-icon" aria-hidden="true">{chatDownload ? <LoaderCircle className="activity-icon" size={19} /> : <HardDriveDownload size={19} />}</div>
+      <div className="setup-info">
+        <strong>{chatDownload ? `Installing ${chatName}…` : defaultModel ? chatName : `Set up ${chatName}`}</strong>
+        {chatDownload ? progress(chatDownload, chatName, converting ? 'Conversion runs in this browser' : undefined) :
+          <p>{app.modelBytes > 0 ? `${formatSize(app.modelBytes)} · ` : ''}{defaultModel ? 'Chat model for Instant and Thinking.' : 'Stored in this browser for offline use.'}</p>}
+      </div>
+      {chatDownload ? <button className="button secondary setup-action" type="button" onClick={app.cancelDownload}>Cancel</button> :
+        <button type="button" className="button primary setup-action" disabled={busy} aria-label={converting ? 'Convert and install chat model' : 'Install chat model'}
+          onClick={() => void app.downloadMode(app.model)}>{converting ? 'Convert and install' : 'Install'}</button>}
+    </div>}
+    {showImage && <div className="setup-row">
+      <div className="setup-icon" aria-hidden="true">{imageDownload ? <LoaderCircle className="activity-icon" size={19} /> : <ImageIcon size={19} />}</div>
+      <div className="setup-info">
+        <strong>{imageDownload ? 'Installing image model…' : 'Image model · optional'}</strong>
+        {imageDownload ? progress(imageDownload, 'Image model') :
+          <p>{formatSize(app.imageModel.bytes)} · Describes photos and screenshots. You can turn it off any time.</p>}
+      </div>
+      {imageDownload ? <button className="button secondary setup-action" type="button" onClick={app.cancelDownload}>Cancel</button> : <div className="setup-actions">
+        <button type="button" className="button secondary setup-action" disabled={busy} onClick={() => void app.turnOffImageModel()}>Skip</button>
+        <button type="button" className="button primary setup-action" disabled={busy} aria-label="Install image model"
+          onClick={() => void app.downloadMode('vision')}>Install</button>
+      </div>}
+    </div>}
   </section>;
 }
 
@@ -596,19 +633,20 @@ function SettingsPanel({ app, close, openLegal, confirm, notify, openImport, ope
       </button>
       <div className="setting-section">
         <div className="model-import-form"><label htmlFor="settings-image-model"><strong>Image model</strong></label>
-          <select id="settings-image-model" className="text-input" value={app.imageModel.id} disabled={app.generating || !!app.download}
-            onChange={(event) => void app.selectImageModel(event.target.value)}>
+          <select id="settings-image-model" className="text-input" value={app.visionEnabled ? app.imageModel.id : 'off'} disabled={app.generating || !!app.download}
+            onChange={(event) => void (event.target.value === 'off' ? app.turnOffImageModel() : app.selectImageModel(event.target.value))}>
+            <option value="off">Off · images use their text only</option>
             <option value={defaultVisionModel.id}>SmolVLM-256M (default)</option>
             {app.imageModels.map((entry) => <option value={entry.id} key={entry.id}>{visionName(entry)} · {entry.gguf.split('/').at(-1)}</option>)}
           </select>
         </div>
-        <p className="setting-note">{app.visionReady ? 'Image analysis installed' : 'Image model not installed'} · {formatSize(app.imageModel.bytes)}. Used with any chat model.</p>
+        <p className="setting-note">{app.visionEnabled ? `${app.visionInstalled ? 'Image analysis installed' : 'Image model not installed'} · ${formatSize(app.imageModel.bytes)}. Used with any chat model.` : `Off. Browza reads text from images instead.${app.visionInstalled ? ' The image model stays installed.' : ''}`}</p>
         {app.download?.key === 'vision' && <p role="status" className="setting-note">Installing image model · {Math.floor(100 * app.download.loaded / app.download.total)}%</p>}
         {app.error && <p className="setting-error" role="alert">{app.error}</p>}
         <div className="settings-actions">
-          {!app.visionReady && <button type="button" className="button secondary" disabled={!app.visionSupported || app.generating || !!app.download}
+          {app.visionEnabled && !app.visionInstalled && <button type="button" className="button secondary" disabled={!app.visionSupported || app.generating || !!app.download}
             onClick={() => void app.downloadMode('vision')}>Install image model</button>}
-          {(app.visionReady || app.imageModel.id !== defaultVisionModel.id) && <button type="button" className="button secondary" disabled={app.generating || !!app.download}
+          {(app.visionInstalled || app.imageModel.id !== defaultVisionModel.id) && <button type="button" className="button secondary" disabled={app.generating || !!app.download}
             onClick={() => confirm({ type: 'remove-image', model: app.imageModel })}>Remove image model</button>}
           <button type="button" className="button secondary" disabled={!app.visionSupported || app.generating || !!app.download} onClick={openImageImport}>
             <Plus size={15} />Import image model
@@ -849,7 +887,8 @@ export default function App() {
             </div>}
             {attachment?.image && app.modelCached && app.visionSupported && !app.visionReady && <button
               type="button" className="button secondary setup-action" disabled={app.generating || !!app.download}
-              onClick={() => void app.downloadMode('vision')}>Install image model</button>}
+              onClick={() => void (app.visionInstalled ? app.selectImageModel(app.imageModel.id) : app.downloadMode('vision'))}>
+              {app.visionInstalled ? 'Turn on image model' : 'Install image model'}</button>}
             <div className="composer-controls">
               <div className="composer-actions">
                 <button type="button" className="icon-button composer-attach" aria-label="Attach file" title="Attach a PDF, text file, or image"

@@ -6,7 +6,7 @@ Browza is a free AI chat that runs on your own device, ENTIRELY on your browser.
 
 1. Open Browza in desktop Chrome.
 2. Accept the terms, and choose **Online** or **Offline**. You can switch later.
-3. Select **Install both** to download the chat and image models. This is a one-time download of about 700 MB.
+3. Select **Install** next to the chat model (about 400 MB). The image model (about 280 MB) is optional: install it from the row below, or select **Skip**. Each is a one-time download.
 4. Start chatting. When the status shows **Ready offline**, Browza works without an internet connection.
 
 **What you need:** a recent desktop or laptop with about 1 GB of free storage. Browza has been tested in desktop Chrome. Other browsers and phones may work, but they haven't been tested yet. Devices with WebGPU (most recent Chrome installs) are fastest.
@@ -18,7 +18,7 @@ Browza is a free AI chat that runs on your own device, ENTIRELY on your browser.
   - **Thinking** reasons through the problem before it answers, so it takes a few seconds longer. It's better for short logic and planning questions.
 - **Do exact math.** For calculations, the model writes the formula and Browza's built-in calculator works out the answer, so the arithmetic is always exact. You can follow up with something like "Add a 15% tip to that."
 - **Total up spreadsheets.** Attach a CSV and ask something like "How much did I spend on food?" Browza finds the matching rows and adds them up exactly.
-- **Ask about images.** Attach a photo, screenshot, or chart and ask about it. Browza can also read the text in images.
+- **Ask about images.** Attach a photo, screenshot, or chart and ask about it. Browza can also read the text in images. The image model is optional: choose **Off** under Image model in the model menu or Settings, and Browza reads only the text in images, even if the image model is installed.
 - **Read documents.** Attach a PDF or text file to summarize it or ask questions about it.
 - **Search the web.** In Online mode, Browza searches automatically when a question needs current facts, and shows its sources.
 - **Keep your chats.** Chats are saved in your browser and can be searched, renamed, and deleted from the sidebar.

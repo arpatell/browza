@@ -40,13 +40,15 @@ export interface Settings {
   importedModelId: string | null;
   imageModels: VisionModel[];
   imageModelId: string | null;
+  // Off keeps the image model unused, even when it is installed; images then use extracted text.
+  visionEnabled: boolean;
   activeId: string | null;
   acceptance?: { version: string; date: string };
 }
 
 export const defaults: Settings = {
   id: 'settings', theme: 'system', mode: 'instant', memory: false, connection: 'online',
-  activeId: null, importedModels: [], importedModelId: null, imageModels: [], imageModelId: null,
+  activeId: null, importedModels: [], importedModelId: null, imageModels: [], imageModelId: null, visionEnabled: true,
 };
 
 class BrowzaDatabase extends Dexie {
